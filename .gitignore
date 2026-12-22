@@ -65,3 +65,5 @@ pip-wheel-metadata/
 
 # Frontend backup
 /frontend/code copy.html
+.neon
+node_modules/
