@@ -1,0 +1,67 @@
+
+# Python virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Python cache and compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Test and coverage output
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Python type-checker and lint caches
+.mypy_cache/
+.ruff_cache/
+.pyright/
+
+# Local environment and secret files
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+*.p12
+*.pfx
+
+# IDE/editor state and temporary files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Operating-system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# SQLite databases and journal files
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.sqlite-journal
+*.sqlite3-journal
+*-journal
+*-wal
+*-shm
+
+# Build and distribution artifacts
+build/
+dist/
+*.egg-info/
+pip-wheel-metadata/
+
+# Local source dataset
+/backend/data/raw/opensupplyhub/facilities.csv
+
+# Frontend backup
+/frontend/code copy.html
