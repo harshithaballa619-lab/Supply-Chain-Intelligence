@@ -621,7 +621,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </button>
       </div>
       <p class="px-gutter-md py-1 rounded-full bg-canvas-void/70 font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
-        Drag space to orbit · Drag bubbles to reposition · Click any sphere to inspect &amp; highlight connections
+        Drag space to orbit · Drag bubbles to reposition · Click to inspect and highlight demo links · Dashed links are illustrative; API facilities are standalone.
       </p>
     </aside>
 
@@ -638,6 +638,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <span id="inspectorSourceBadge" class="font-mono text-mono-sm text-champagne uppercase tracking-wider" data-design-text-token="mono-sm">DEMO</span>
               <span id="inspectorStatusPill" class="px-gutter-sm py-0.5 rounded-full bg-emerald-live-container text-on-emerald-live-container font-label text-label-sm" data-design-text-token="label-sm">On Time</span>
             </div>
+            <span id="inspectorTitleLabel" hidden class="font-label text-label-sm text-outline">Facility name</span>
             <h2 id="inspectorTitle" class="font-headline text-headline-md text-on-surface mt-0.5" data-design-text-token="headline-md">Node Name</h2>
           </div>
         </div>
@@ -648,7 +649,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <div class="flex-1 overflow-y-auto espresso-scroll p-panel-pad flex flex-col gap-gutter-lg">
         <!-- Key Attributes -->
-        <div class="grid grid-cols-2 gap-gutter-md p-gutter-md rounded-xl bg-surface-container-low border border-outline-variant/60">
+        <div id="inspectorKeyAttributes" class="grid grid-cols-2 gap-gutter-md p-gutter-md rounded-xl bg-surface-container-low border border-outline-variant/60">
           <div>
             <span class="font-label text-label-sm text-outline block" data-design-text-token="label-sm">Industry</span>
             <span id="inspectorIndustry" class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Semiconductors</span>
@@ -667,43 +668,27 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
         </div>
 
-        <div id="facilityDetailsBox" hidden class="grid grid-cols-2 gap-gutter-md p-gutter-md rounded-xl bg-surface-container-low border border-outline-variant/60">
-          <div class="col-span-2">
-            <span class="font-label text-label-sm text-outline block">Address</span>
-            <span id="facilityAddress" class="font-body text-body-sm text-on-surface break-words">—</span>
-          </div>
+        <div id="facilityDetailsBox" hidden class="flex flex-col gap-gutter-md p-gutter-md rounded-xl bg-surface-container-low border border-outline-variant/60">
           <div>
             <span class="font-label text-label-sm text-outline block">Country</span>
             <span id="facilityCountry" class="font-body text-body-sm text-on-surface break-words">—</span>
           </div>
           <div>
-            <span class="font-label text-label-sm text-outline block">Facility Type</span>
-            <span id="facilityTypeDetail" class="font-body text-body-sm text-on-surface break-words">—</span>
-          </div>
-          <div>
-            <span class="font-label text-label-sm text-outline block">Processing Type</span>
-            <span id="facilityProcessingType" class="font-body text-body-sm text-on-surface break-words">—</span>
-          </div>
-          <div>
-            <span class="font-label text-label-sm text-outline block">Product Type</span>
-            <span id="facilityProductType" class="font-body text-body-sm text-on-surface break-words">—</span>
-          </div>
-          <div class="col-span-2">
             <span class="font-label text-label-sm text-outline block">Parent Company</span>
             <span id="facilityParentCompany" class="font-body text-body-sm text-on-surface break-words">—</span>
           </div>
           <div>
-            <span class="font-label text-label-sm text-outline block">Site LEI</span>
-            <span id="facilitySiteLei" class="font-mono text-mono-sm text-on-surface break-all">—</span>
+            <span class="font-label text-label-sm text-outline block">Address</span>
+            <span id="facilityAddress" class="font-body text-body-sm text-on-surface break-words">—</span>
           </div>
           <div>
-            <span class="font-label text-label-sm text-outline block">Parent LEI</span>
-            <span id="facilityParentLei" class="font-mono text-mono-sm text-on-surface break-all">—</span>
+            <span class="font-label text-label-sm text-outline block">Open Supply Hub ID</span>
+            <span id="facilityOsId" class="font-mono text-mono-sm text-on-surface break-all">—</span>
           </div>
         </div>
 
         <!-- Description / Role -->
-        <div>
+        <div id="inspectorDescription">
           <span class="font-label text-label-sm text-outline uppercase tracking-wider block mb-gutter-xs" data-design-text-token="label-sm">Operational Role</span>
           <p id="inspectorDesc" class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Primary wafer fabrication partner supplying silicon substrates to European assembly hubs.</p>
         </div>
@@ -726,7 +711,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
 
         <!-- Connected Companies (Highlighted in 3D Space) -->
-        <div>
+        <div id="inspectorConnectionsSection">
           <div class="flex items-center justify-between mb-gutter-sm">
             <span class="font-label text-label-sm text-outline uppercase tracking-wider" data-design-text-token="label-sm">Connected Network</span>
             <span id="inspectorConnCount" class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">3 Links</span>
@@ -736,7 +721,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
 
       <!-- Footer Actions: Expand, Edit, Connect, Remove -->
-      <div class="p-gutter-lg border-t border-outline-variant bg-surface-container-lowest/80 flex flex-wrap items-center gap-gutter-sm">
+      <div id="inspectorFooterActions" class="p-gutter-lg border-t border-outline-variant bg-surface-container-lowest/80 flex flex-wrap items-center gap-gutter-sm">
         <button id="expandNodeBtn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-champagne-container text-on-champagne-container hover:bg-champagne hover:text-on-champagne font-label text-label-sm transition-colors">
           <span class="material-symbols-outlined text-title-sm" aria-hidden="true">zoom_in</span>
           <span data-design-text-token="label-sm">Expand</span>
@@ -1373,41 +1358,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         return true;
       }
 
-      function positionApiFacilityClusters(facilities) {
+      function positionApiFacilities(facilities) {
         if (!facilities.length) return;
 
-        const clusters = new Map();
-        facilities.forEach(node => {
-          const country = (node.countryCode || node.countryName || '').trim().toLowerCase();
-          const parent = (node.parentCompany || '').trim().toLowerCase();
-          const clusterKey = country
-            ? `country:${country}`
-            : parent
-              ? `parent:${parent}`
-              : `facility:${node.id}`;
-          if (!clusters.has(clusterKey)) clusters.set(clusterKey, []);
-          clusters.get(clusterKey).push(node);
-        });
-
-        const orderedClusters = Array.from(clusters.entries())
-          .sort(([keyA], [keyB]) => keyA < keyB ? -1 : keyA > keyB ? 1 : 0);
-        const ringSlots = Math.max(50, facilities.length + orderedClusters.length);
-        const gapSlots = ringSlots - facilities.length;
-        const baseGap = Math.floor(gapSlots / orderedClusters.length);
-        const extraGaps = gapSlots % orderedClusters.length;
-        const slotAngle = (Math.PI * 2) / ringSlots;
-        let slotIndex = 0;
-
-        orderedClusters.forEach(([, cluster], clusterIndex) => {
-          cluster.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
-          cluster.forEach(node => {
-            const angle = -Math.PI / 2 + slotIndex * slotAngle;
-            node.x = Math.cos(angle) * 540;
-            node.y = Math.sin(angle) * 400;
-            node.z = 0;
-            slotIndex += 1;
-          });
-          slotIndex += baseGap + (clusterIndex < extraGaps ? 1 : 0);
+        const orderedFacilities = [...facilities].sort((a, b) =>
+          a.id < b.id ? -1 : a.id > b.id ? 1 : 0
+        );
+        const radiusX = Math.min(500, width * 0.42);
+        const radiusY = Math.min(360, height * 0.4, radiusX * 0.72);
+        orderedFacilities.forEach((node, index) => {
+          const angle = -Math.PI / 2 + (index * Math.PI * 2) / orderedFacilities.length;
+          node.x = Math.cos(angle) * radiusX;
+          node.y = Math.sin(angle) * radiusY;
+          node.z = 0;
         });
       }
 
@@ -1485,6 +1448,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           ctx.moveTo(a.sx, a.sy);
           ctx.quadraticCurveTo(mx, my, b.sx, b.sy);
           ctx.lineWidth = isHighlighted ? 2.2 : 1.25;
+          ctx.setLineDash([5, 5]);
           if (isDelayedLink) {
             ctx.strokeStyle = `rgba(255, 180, 171, ${alpha})`;
           } else if (isHighlighted) {
@@ -1773,40 +1737,48 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       // 6. FLOATING NODE INSPECTOR PANEL
       // =========================================================================
       const inspectorPanel = document.getElementById('nodeInspectorPanel');
+      function positionInspectorPanel() {
+        const networkHeader = document.querySelector('#networkView > header');
+        inspectorPanel.style.top = `${networkHeader.getBoundingClientRect().bottom + 12}px`;
+      }
 
       function selectNode(nodeId) {
         const node = nodes.find(n => n.id === nodeId);
         if (!node) return;
         selectedNodeId = nodeId;
+        const isApiFacility = node.source === 'api';
         const style = TYPE_STYLES[node.type] || TYPE_STYLES.supplier;
 
         document.getElementById('inspectorIcon').textContent = style.icon;
         document.getElementById('inspectorIconWrap').style.backgroundColor = style.core;
         document.getElementById('inspectorTypeBadge').textContent = style.label.toUpperCase();
-        document.getElementById('inspectorSourceBadge').textContent = node.source === 'api' ? 'OPEN SUPPLY HUB · API' : 'DEMO';
-        document.getElementById('inspectorTitle').textContent = node.name;
+        document.getElementById('inspectorSourceBadge').textContent = isApiFacility ? 'OPEN SUPPLY HUB · API' : 'DEMO';
+        document.getElementById('inspectorTitleLabel').hidden = !isApiFacility;
+        document.getElementById('inspectorTitle').textContent = isApiFacility
+          ? node.facilityName || 'Facility name not reported'
+          : node.name;
         document.getElementById('inspectorIndustry').textContent = node.industry;
         document.getElementById('inspectorRegion').textContent = node.region;
         document.getElementById('inspectorId').textContent = node.id;
         document.getElementById('inspectorMetric').textContent = node.metric;
         document.getElementById('inspectorDesc').textContent = node.desc;
+        document.getElementById('inspectorKeyAttributes').hidden = isApiFacility;
+        document.getElementById('inspectorDescription').hidden = isApiFacility;
+        document.getElementById('inspectorConnectionsSection').hidden = isApiFacility;
+        document.getElementById('inspectorFooterActions').hidden = isApiFacility;
 
         const facilityDetailsBox = document.getElementById('facilityDetailsBox');
-        facilityDetailsBox.hidden = node.source !== 'api';
-        if (node.source === 'api') {
-          document.getElementById('facilityAddress').textContent = node.address || 'Not reported';
+        facilityDetailsBox.hidden = !isApiFacility;
+        if (isApiFacility) {
           document.getElementById('facilityCountry').textContent = [node.countryName, node.countryCode].filter(Boolean).join(' · ') || 'Not reported';
-          document.getElementById('facilityTypeDetail').textContent = node.facilityType || 'Not reported';
-          document.getElementById('facilityProcessingType').textContent = node.processingType || 'Not reported';
-          document.getElementById('facilityProductType').textContent = node.productType || 'Not reported';
           document.getElementById('facilityParentCompany').textContent = node.parentCompany || 'Not reported';
-          document.getElementById('facilitySiteLei').textContent = node.gleifSiteLei || 'Not reported';
-          document.getElementById('facilityParentLei').textContent = node.gleifParentLei || 'Not reported';
+          document.getElementById('facilityAddress').textContent = node.address || 'Not reported';
+          document.getElementById('facilityOsId').textContent = node.osId || 'Not reported';
         }
 
-        const isApiFacility = node.source === 'api';
         ['editNodeBtn', 'connectFromNodeBtn', 'removeNodeBtn'].forEach(id => {
           const button = document.getElementById(id);
+          button.hidden = isApiFacility;
           button.disabled = isApiFacility;
           button.setAttribute('aria-disabled', String(isApiFacility));
           button.classList.toggle('opacity-50', isApiFacility);
@@ -1814,6 +1786,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
 
         const statusPill = document.getElementById('inspectorStatusPill');
+        statusPill.hidden = isApiFacility;
         if (node.status === 'delayed') {
           statusPill.textContent = 'Delayed';
           statusPill.className = 'px-gutter-sm py-0.5 rounded-full bg-error-container text-on-error-container font-label text-label-sm';
@@ -1830,9 +1803,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         // Connected Shipment box
         const shipmentBox = document.getElementById('inspectorShipmentBox');
-        const connectedShip = node.type === 'shipment'
-          ? shipments[node.trackingId]
-          : Object.values(shipments).find(s => links.some(l => (l.from === node.id && l.to === s.nodeId) || (l.to === node.id && l.from === s.nodeId)));
+        const connectedShip = isApiFacility
+          ? null
+          : node.type === 'shipment'
+            ? shipments[node.trackingId]
+            : Object.values(shipments).find(s => links.some(l => (l.from === node.id && l.to === s.nodeId) || (l.to === node.id && l.from === s.nodeId)));
 
         if (connectedShip) {
           shipmentBox.hidden = false;
@@ -1864,6 +1839,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           connContainer.appendChild(btn);
         });
 
+        positionInspectorPanel();
         inspectorPanel.hidden = false;
       }
 
@@ -3315,17 +3291,18 @@ riskTradeDependencyState.request = fetch('https://linkwise-ut28.onrender.com/api
             const processingType = typeof record.processing_type === 'string' ? record.processing_type.trim() : '';
             const productType = typeof record.product_type === 'string' ? record.product_type.trim() : '';
             const parentCompany = typeof record.parent_company === 'string' ? record.parent_company.trim() : '';
-            const name = typeof record.name === 'string' && record.name.trim()
+            const facilityName = typeof record.name === 'string' && record.name.trim()
               ? record.name.trim()
-              : parentCompany || osId;
+              : '';
             const phaseSeed = Array.from(osId).reduce((sum, character) => sum + character.charCodeAt(0), 0);
 
             importedNodes.push({
               id,
               osId,
+              facilityName,
               source: 'api',
               type: 'facility',
-              name,
+              name: facilityName || osId,
               industry: 'Unclassified',
               region: [countryName, countryCode].filter(Boolean).join(', ') || 'Location unavailable',
               status: 'unknown',
@@ -3349,7 +3326,7 @@ riskTradeDependencyState.request = fetch('https://linkwise-ut28.onrender.com/api
             });
           });
 
-          positionApiFacilityClusters(importedNodes);
+          positionApiFacilities(importedNodes);
           nodes.push(...importedNodes);
           updateNetworkStats();
           const details = [];
