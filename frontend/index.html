@@ -2668,8 +2668,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         riskTradeDependencyState.status = 'loading';
         riskTradeDependencyState.error = '';
         renderRiskTradeDependencies();
-        riskTradeDependencyState.request = fetch('http://127.0.0.1:8000/api/risk/trade-dependencies')
-          .then(response => {
+        riskTradeDependencyState.request = fetch('https://linkwise-ut28.onrender.com/api/risk/trade-dependencies')
             if (!response.ok) throw new Error(`Risk API returned HTTP ${response.status}`);
             return response.json();
           })
@@ -3201,7 +3200,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       async function loadFacilityNodes() {
         try {
-          const response = await fetch(`http://127.0.0.1:8000/api/facilities/?limit=${FACILITY_FETCH_LIMIT}`);
+          const response = await fetch(`https://linkwise-ut28.onrender.com/api/facilities/?limit=${FACILITY_FETCH_LIMIT}`);
           if (!response.ok) {
             throw new Error(`Facility API returned HTTP ${response.status}`);
           }
