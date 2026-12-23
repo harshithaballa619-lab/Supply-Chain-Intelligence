@@ -1373,6 +1373,44 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         return true;
       }
 
+      function positionApiFacilityClusters(facilities) {
+        if (!facilities.length) return;
+
+        const clusters = new Map();
+        facilities.forEach(node => {
+          const country = (node.countryCode || node.countryName || '').trim().toLowerCase();
+          const parent = (node.parentCompany || '').trim().toLowerCase();
+          const clusterKey = country
+            ? `country:${country}`
+            : parent
+              ? `parent:${parent}`
+              : `facility:${node.id}`;
+          if (!clusters.has(clusterKey)) clusters.set(clusterKey, []);
+          clusters.get(clusterKey).push(node);
+        });
+
+        const orderedClusters = Array.from(clusters.entries())
+          .sort(([keyA], [keyB]) => keyA < keyB ? -1 : keyA > keyB ? 1 : 0);
+        const ringSlots = Math.max(50, facilities.length + orderedClusters.length);
+        const gapSlots = ringSlots - facilities.length;
+        const baseGap = Math.floor(gapSlots / orderedClusters.length);
+        const extraGaps = gapSlots % orderedClusters.length;
+        const slotAngle = (Math.PI * 2) / ringSlots;
+        let slotIndex = 0;
+
+        orderedClusters.forEach(([, cluster], clusterIndex) => {
+          cluster.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+          cluster.forEach(node => {
+            const angle = -Math.PI / 2 + slotIndex * slotAngle;
+            node.x = Math.cos(angle) * 540;
+            node.y = Math.sin(angle) * 400;
+            node.z = 0;
+            slotIndex += 1;
+          });
+          slotIndex += baseGap + (clusterIndex < extraGaps ? 1 : 0);
+        });
+      }
+
       // =========================================================================
       // 4. 3D RENDER LOOP (Spherical Bubbles + Animated Filaments)
       // =========================================================================
@@ -1411,9 +1449,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         // Compute floating 3D positions
         const posMap = new Map();
         projectedCache = nodes.map(node => {
-          const floatX = draggingNode && draggingNode.id === node.id ? 0 : Math.sin(t * 0.75 + node.phase) * 7;
-          const floatY = draggingNode && draggingNode.id === node.id ? 0 : Math.cos(t * 0.9 + node.phase * 1.3) * 9;
-          const floatZ = draggingNode && draggingNode.id === node.id ? 0 : Math.sin(t * 0.6 + node.phase * 0.7) * 8;
+          const shouldFloat = node.source !== 'api' &&
+            !(draggingNode && draggingNode.id === node.id);
+          const floatX = shouldFloat ? Math.sin(t * 0.75 + node.phase) * 7 : 0;
+          const floatY = shouldFloat ? Math.cos(t * 0.9 + node.phase * 1.3) * 9 : 0;
+          const floatZ = shouldFloat ? Math.sin(t * 0.6 + node.phase * 0.7) * 8 : 0;
           const p = project3D(node.x + floatX, node.y + floatY, node.z + floatZ);
           const style = TYPE_STYLES[node.type] || TYPE_STYLES.supplier;
           const r = style.baseRadius * p.scale * (selectedNodeId === node.id ? 1.18 : 1);
@@ -1473,6 +1513,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         projectedCache.sort((a, b) => b.z - a.z);
 
         // Draw spherical 3D bubbles
+        const labelBounds = [];
         projectedCache.forEach(item => {
           const { node, sx, sy, r, style, scale } = item;
           const matches = nodeMatchesFilter(node);
@@ -1573,11 +1614,39 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           const shortCode = node.type === 'shipment' ? (node.trackingId || node.id) : node.id;
           ctx.fillText(shortCode, sx, sy);
 
-          // Crisp floating label beneath sphere
-          if (scale > 0.58 || isSelected || isHovered || isConnected) {
-            ctx.font = `600 ${Math.max(11, Math.round(12 * scale))}px "Commissioner", sans-serif`;
+          // Keep API names out of the dense overview; reveal them on zoom or focus.
+          const labelPriority = isSelected || isHovered;
+          const showLabel = node.source === 'api'
+            ? camZoom >= 1.25 || labelPriority
+            : scale > 0.58 || labelPriority || isConnected;
+          if (showLabel) {
+            let label = node.name;
+            if (node.source === 'api' && !labelPriority && label.length > 22) {
+              label = `${label.slice(0, 21)}…`;
+            }
+            const fontSize = Math.max(11, Math.round(12 * scale));
+            ctx.font = `600 ${fontSize}px "Commissioner", sans-serif`;
             ctx.fillStyle = isSelected ? '#F9BC49' : '#EFDFDA';
-            ctx.fillText(node.name, sx, sy + r + 14 * scale);
+            const labelY = node.source === 'api' && sy > height * 0.52
+              ? sy - r - 14 * scale
+              : sy + r + 14 * scale;
+            const labelWidth = ctx.measureText(label).width;
+            const bounds = {
+              left: sx - labelWidth / 2 - 4,
+              right: sx + labelWidth / 2 + 4,
+              top: labelY - fontSize / 2 - 2,
+              bottom: labelY + fontSize / 2 + 2
+            };
+            const overlapsLabel = labelBounds.some(existing =>
+              bounds.left < existing.right &&
+              bounds.right > existing.left &&
+              bounds.top < existing.bottom &&
+              bounds.bottom > existing.top
+            );
+            if (labelPriority || !overlapsLabel) {
+              ctx.fillText(label, sx, labelY);
+              labelBounds.push(bounds);
+            }
           }
           ctx.shadowBlur = 0;
 
@@ -3273,13 +3342,14 @@ riskTradeDependencyState.request = fetch('https://linkwise-ut28.onrender.com/api
               parentCompany,
               gleifSiteLei: typeof record.gleif_site_lei === 'string' ? record.gleif_site_lei.trim() : '',
               gleifParentLei: typeof record.gleif_parent_lei === 'string' ? record.gleif_parent_lei.trim() : '',
-              x: longitude * 2,
-              y: -latitude * 2,
+              x: 0,
+              y: 0,
               z: 0,
               phase: (phaseSeed % 6283) / 1000
             });
           });
 
+          positionApiFacilityClusters(importedNodes);
           nodes.push(...importedNodes);
           updateNetworkStats();
           const details = [];
