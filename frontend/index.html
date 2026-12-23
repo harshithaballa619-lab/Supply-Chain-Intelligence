@@ -2668,11 +2668,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         riskTradeDependencyState.status = 'loading';
         riskTradeDependencyState.error = '';
         renderRiskTradeDependencies();
-        riskTradeDependencyState.request = fetch('https://linkwise-ut28.onrender.com/api/risk/trade-dependencies')
-            if (!response.ok) throw new Error(`Risk API returned HTTP ${response.status}`);
-            return response.json();
-          })
-          .then(payload => {
+riskTradeDependencyState.request = fetch('https://linkwise-ut28.onrender.com/api/risk/trade-dependencies')
+    .then(response => {
+        if (!response.ok) {
+            throw new Error(`Risk API returned ${response.status}`);
+        }
+        return response.json();
+    })
+    .then(payload => {
             if (!payload || !Array.isArray(payload.insights)) {
               throw new Error('Risk API response did not contain an insights list');
             }
